@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Play, ShieldCheck, Sparkles, Ticket, LogOut } from 'lucide-react';
+import { Mail, Play, ShieldCheck, Sparkles, Ticket, LogOut } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -98,6 +98,17 @@ export function Navbar({ onOpenAuth, onOpenPay, onReplayIntro, onRequestLogout }
             T
           </button>
 
+          {!user && (
+            <button
+              type="button"
+              className="btn btn-outline-dark btn-sm hide-xs"
+              onClick={() => onOpenAuth('login')}
+            >
+              <Mail size={14} />
+              <span>{t.navLogin}</span>
+            </button>
+          )}
+
           {hasActivePass ? (
             <Link to="/watch" className="btn btn-gold btn-sm hide-xs">
               <Play size={14} />
@@ -117,12 +128,58 @@ export function Navbar({ onOpenAuth, onOpenPay, onReplayIntro, onRequestLogout }
           {user && (
             <button
               type="button"
-              className="btn btn-outline-dark btn-sm"
+              className="btn btn-outline-dark btn-sm hide-xs"
               onClick={onRequestLogout}
               title={`Logout ${user.maskedEmail}`}
               aria-label="Logout"
             >
               <LogOut size={14} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="mobile-auth-strip">
+        <div className="container mobile-auth-strip-inner">
+          {user ? (
+            <div className="mobile-user-cluster">
+              <span className="mobile-user-badge" title={user.maskedEmail}>
+                {user.maskedEmail}
+              </span>
+              <button
+                type="button"
+                className="btn btn-outline-dark btn-xs"
+                onClick={onRequestLogout}
+                aria-label="Logout"
+              >
+                <LogOut size={13} />
+                <span>Logout</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-outline-dark btn-xs"
+              onClick={() => onOpenAuth('login')}
+            >
+              <Mail size={13} />
+              <span>{t.navLogin}</span>
+            </button>
+          )}
+
+          {hasActivePass ? (
+            <Link to="/watch" className="btn btn-gold btn-xs">
+              <Play size={13} />
+              <span>{t.watchNow}</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-gold btn-xs"
+              onClick={() => (user ? onOpenPay('INDIVIDUAL_PPV') : onOpenAuth('pay'))}
+            >
+              <Ticket size={13} />
+              <span>{t.loginPay}</span>
             </button>
           )}
         </div>

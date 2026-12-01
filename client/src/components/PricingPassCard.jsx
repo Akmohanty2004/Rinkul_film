@@ -33,9 +33,9 @@ export function PricingPassCard({ onBuyIndividual, onBuyGroup }) {
               </div>
 
               <div className="cream-mini-grid">
-                <div className="cream-mini-chip">✓ ଥରେ ଟଙ୍କା ଦିଅନ୍ତୁ</div>
-                <div className="cream-mini-chip">🔒 ଥରେ ଫିଲ୍ମ ଦେଖନ୍ତୁ</div>
-                <div className="cream-mini-chip">🛡 ଡାଉନ୍ଲୋଡ୍ ବନ୍ଦ</div>
+                <div className="cream-mini-chip">{t.passChipPayOnce}</div>
+                <div className="cream-mini-chip">{t.passChipWatchOnce}</div>
+                <div className="cream-mini-chip">{t.passChipNoDownload}</div>
               </div>
 
               <ul

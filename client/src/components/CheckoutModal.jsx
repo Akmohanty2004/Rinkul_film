@@ -1,8 +1,30 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, Lock, ShieldCheck, Ticket, X } from 'lucide-react';
+import { CheckCircle2, Lock, RefreshCw, ShieldCheck, Ticket, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { apiFetch } from '../utils/api.js';
+
+function loadRazorpayScript() {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  if (window.Razorpay) return Promise.resolve(true);
+
+  return new Promise((resolve) => {
+    const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve(Boolean(window.Razorpay)), { once: true });
+      existing.addEventListener('error', () => resolve(false), { once: true });
+      window.setTimeout(() => resolve(Boolean(window.Razorpay)), 3500);
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 export function CheckoutModal({
   open,
@@ -17,9 +39,28 @@ export function CheckoutModal({
   const [processingPay, setProcessingPay] = useState(false);
   const [selectedUpi, setSelectedUpi] = useState('upi');
   const [error, setError] = useState('');
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
-    if (!open || !user) return;
+    if (!open) {
+      setOrder(null);
+      setError('');
+      setLoading(false);
+      setProcessingPay(false);
+      return undefined;
+    }
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !processingPay) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, processingPay, onClose]);
+
+  useEffect(() => {
+    if (!open || !user) return undefined;
     let active = true;
     setOrder(null);
     setError('');
@@ -36,7 +77,7 @@ export function CheckoutModal({
         if (active) setOrder(res.order);
       })
       .catch((err) => {
-        if (active) setError(err.message);
+        if (active) setError(err.message || 'Unable to create payment order.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -45,16 +86,23 @@ export function CheckoutModal({
     return () => {
       active = false;
     };
-  }, [open, user, orderType, shgBooking]);
+  }, [open, user, orderType, shgBooking, retryTick]);
 
   if (!open) return null;
 
-  const launchRealRazorpay = () => {
-    if (!order || typeof window === 'undefined' || !window.Razorpay) {
-      setError('Razorpay script is still loading. Please retry in a second.');
+  const launchRealRazorpay = async () => {
+    if (!order || typeof window === 'undefined') return;
+    setError('');
+    setProcessingPay(true);
+
+    const ready = await loadRazorpayScript();
+    if (!ready || !window.Razorpay) {
+      setProcessingPay(false);
+      setError('Unable to load Razorpay Checkout right now. Please check your connection and retry.');
       return;
     }
 
+    setProcessingPay(false);
     const rzp = new window.Razorpay({
       key: order.keyId,
       amount: order.amountPaise,
@@ -67,7 +115,7 @@ export function CheckoutModal({
       image: '/assets/mission-shakti-ra-maa-poster.jpg',
       order_id: order.razorpayOrderId,
       prefill: {
-        email: user.email,
+        email: user?.email || '',
       },
       method: {
         upi: true,
@@ -90,7 +138,7 @@ export function CheckoutModal({
           await Promise.all([refreshSession(), refreshMovieStats()]);
           onClose();
           navigate('/watch');
-        } catch (err) {
+        } catch {
           onClose();
           navigate(`/payment-status/${order.razorpayOrderId}`);
         } finally {
@@ -122,16 +170,30 @@ export function CheckoutModal({
       onClose();
       navigate('/watch');
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Test checkout failed. Please retry.');
     } finally {
       setProcessingPay(false);
     }
   };
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      onClick={() => {
+        if (!processingPay) onClose();
+      }}
+    >
       <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
+        <button
+          type="button"
+          className="modal-close"
+          onClick={() => {
+            if (!processingPay) onClose();
+          }}
+          aria-label="Close"
+        >
           <X size={16} />
         </button>
 
@@ -153,7 +215,7 @@ export function CheckoutModal({
             ? 'SHG Group Screening Pass — ₹100'
             : 'Mission Shakti ra Maa — ₹10 Ticket'}
         </h3>
-        <p style={{ margin: '0 0 16px', fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+        <p style={{ margin: '0 0 14px', fontSize: '0.86rem', color: 'var(--text-muted)' }}>
           Account: <strong>{user?.maskedEmail}</strong> • One-Time Stream (No Download)
         </p>
 
@@ -162,24 +224,51 @@ export function CheckoutModal({
             Creating server-verified Razorpay order...
           </p>
         )}
-        {error && <p style={{ color: '#b91c1c', fontSize: '0.88rem', fontWeight: 600 }}>{error}</p>}
+
+        {error && (
+          <div
+            style={{
+              padding: '10px 12px',
+              borderRadius: 12,
+              background: '#fef2f2',
+              border: '1px solid #fecaca',
+              marginBottom: 12,
+            }}
+          >
+            <p style={{ color: '#b91c1c', fontSize: '0.86rem', fontWeight: 600, margin: '0 0 8px' }}>
+              {error}
+            </p>
+            {!order && !loading && (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => setRetryTick((n) => n + 1)}
+              >
+                <RefreshCw size={14} />
+                Retry Order
+              </button>
+            )}
+          </div>
+        )}
 
         {order && (
-          <div style={{ display: 'grid', gap: 14 }}>
+          <div style={{ display: 'grid', gap: 12 }}>
             <div
               style={{
-                padding: 14,
+                padding: 12,
                 borderRadius: 14,
                 background: '#fdf6e7',
                 border: '1px solid var(--border-warm)',
-                fontSize: '0.88rem',
+                fontSize: '0.86rem',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
                 <span>Order ID</span>
-                <strong style={{ color: 'var(--bg-maroon)' }}>{order.razorpayOrderId}</strong>
+                <strong style={{ color: 'var(--bg-maroon)', wordBreak: 'break-all' }}>
+                  {order.razorpayOrderId}
+                </strong>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                 <span>Payable Amount</span>
                 <strong style={{ fontSize: '1.1rem', color: '#047857' }}>₹{order.amountInr}</strong>
               </div>
@@ -193,17 +282,17 @@ export function CheckoutModal({
                 onClick={launchRealRazorpay}
               >
                 <ShieldCheck size={18} />
-                {processingPay ? 'Verifying Payment...' : `Pay ₹${order.amountInr} via Razorpay UPI`}
+                {processingPay ? 'Opening Razorpay...' : `Pay ₹${order.amountInr} via Razorpay UPI`}
               </button>
             ) : (
               <div
                 style={{
-                  padding: 14,
+                  padding: 12,
                   borderRadius: 14,
                   background: '#fff7e6',
                   border: '1.5px dashed var(--gold-500)',
                   display: 'grid',
-                  gap: 12,
+                  gap: 10,
                 }}
               >
                 <div style={{ fontSize: '0.82rem', color: 'var(--bg-maroon)', fontWeight: 700 }}>
@@ -239,7 +328,7 @@ export function CheckoutModal({
               </div>
             )}
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', color: 'var(--text-soft)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.76rem', color: 'var(--text-soft)' }}>
               <Lock size={13} />
               <span>Server-side HMAC signature & webhook verification enabled</span>
             </div>

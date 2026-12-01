@@ -1,11 +1,13 @@
 import React from 'react';
-import { Mail } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Mail, Play } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export function HowToWatchSteps({ onOpenAuth, onOpenPay }) {
   const { t } = useLanguage();
-  const { user } = useAuth();
+  const { user, eligibility } = useAuth();
+  const activePass = eligibility?.canWatch ? eligibility.pass : null;
 
   return (
     <section className="section">
@@ -45,14 +47,21 @@ export function HowToWatchSteps({ onOpenAuth, onOpenPay }) {
         </div>
 
         <div style={{ textAlign: 'center', marginTop: 24 }}>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => (user ? onOpenPay('INDIVIDUAL_PPV') : onOpenAuth('pay'))}
-          >
-            <Mail size={17} />
-            {user ? t.payWatchOnce : `${t.steps[0].title} →`}
-          </button>
+          {activePass ? (
+            <Link to="/watch" className="btn btn-gold">
+              <Play size={17} />
+              {t.watchNow} ({activePass.ticketCode})
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => (user ? onOpenPay('INDIVIDUAL_PPV') : onOpenAuth('pay'))}
+            >
+              <Mail size={17} />
+              {user ? t.payWatchOnce : `${t.steps[0].title} →`}
+            </button>
+          )}
         </div>
       </div>
     </section>

@@ -1,9 +1,19 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ExternalLink, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 
 export function TrailerModal({ open, youtubeId = 'uheYhjOlJkw', onClose }) {
   const { t } = useLanguage();
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (

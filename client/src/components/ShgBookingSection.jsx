@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { MapPin, Search, Users } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
 import { apiFetch } from '../utils/api.js';
 import { ODISHA_DISTRICTS } from '../constants/odishaDistricts.js';
 
@@ -21,7 +20,6 @@ const FEATURED_PILLS = [
 
 export function ShgBookingSection({ initialCenters = [], onPayGroupBooking }) {
   const { t } = useLanguage();
-  const { user } = useAuth();
   const [district, setDistrict] = useState('All');
   const [query, setQuery] = useState('');
   const [centers, setCenters] = useState(initialCenters);
@@ -33,19 +31,13 @@ export function ShgBookingSection({ initialCenters = [], onPayGroupBooking }) {
     block: '',
     district: 'Balasore',
     leaderName: '',
-    mobile: user?.phone || '',
+    mobile: '',
     womenCount: 20,
     showDate: '',
     venue: 'Gaon School',
   });
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState({ error: '', info: '' });
-
-  useEffect(() => {
-    if (user?.phone && !form.mobile) {
-      setForm((prev) => ({ ...prev, mobile: user.phone }));
-    }
-  }, [user, form.mobile]);
 
   useEffect(() => {
     let active = true;

@@ -272,12 +272,17 @@ select {
   flex-shrink: 0;
 }
 
+.brand-text {
+  min-width: 0;
+}
+
 .brand-text strong {
   display: block;
   font-size: 0.78rem;
   color: var(--gold-400);
   letter-spacing: 0.08em;
   line-height: 1.1;
+  white-space: nowrap;
 }
 
 .brand-text span {
@@ -286,6 +291,7 @@ select {
   font-weight: 800;
   color: #fff;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .navbar .container {
@@ -327,7 +333,7 @@ select {
   font-weight: 700;
 }
 
-@media (max-width: 1340px) and (min-width: 981px) {
+@media (min-width: 981px) {
   .navbar-inner {
     flex-wrap: wrap;
     row-gap: 6px;
@@ -347,6 +353,10 @@ select {
   .nav-links::-webkit-scrollbar {
     display: none;
   }
+}
+
+.mobile-auth-strip {
+  display: none;
 }
 
 @media (max-width: 1100px) {
@@ -461,6 +471,12 @@ select {
   border-radius: 10px;
 }
 
+.btn-xs {
+  padding: 5px 10px;
+  font-size: 0.76rem;
+  border-radius: 9px;
+}
+
 /* ---------- Hero Cinema Stage (Full-Bleed 100vh Desktop & Mobile) ---------- */
 .hero-wrap {
   padding: 0 0 24px;
@@ -469,7 +485,7 @@ select {
 .hero-cinema-card {
   position: relative;
   width: 100%;
-  min-height: calc(100vh - 64px);
+  min-height: calc(100vh - 104px);
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -996,26 +1012,25 @@ select {
   position: fixed;
   inset: 0;
   z-index: 500;
-  background: rgba(25, 8, 9, 0.74);
-  backdrop-filter: blur(6px);
+  background: rgba(25, 8, 9, 0.8);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  padding: 16px;
 }
 
 .modal-box {
   width: 100%;
   max-width: 520px;
-  max-height: 90vh;
+  max-height: 92dvh;
   overflow-y: auto;
   background: #fff;
   color: var(--text-dark);
   border: 2px solid var(--gold-500);
   border-radius: 22px;
-  padding: 24px;
+  padding: 22px;
   position: relative;
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.45);
 }
 
 .modal-box.wide {
@@ -1065,18 +1080,18 @@ select {
   z-index: 20;
   pointer-events: none;
   user-select: none;
-  max-width: calc(100% - 20px);
+  max-width: calc(100% - 16px);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding: 6px 10px;
+  padding: 4px 8px;
   border-radius: 8px;
   background: rgba(10, 8, 9, 0.48);
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: rgba(255, 255, 255, 0.68);
-  font-size: clamp(0.62rem, 1.8vw, 0.78rem);
+  font-size: clamp(0.54rem, 1.5vw, 0.76rem);
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   transition: top 1.4s ease, left 1.4s ease, transform 1.4s ease;
 }
 
@@ -1447,6 +1462,45 @@ select {
 }
 
 @media (max-width: 640px) {
+  .navbar .container {
+    padding: 0 12px;
+  }
+
+  .mobile-auth-strip {
+    display: block;
+    background: rgba(24, 4, 6, 0.52);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 6px 0;
+  }
+
+  .mobile-auth-strip-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mobile-user-cluster {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .mobile-user-badge {
+    max-width: 122px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fdebd0;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    padding: 3px 8px;
+  }
+
   .explore-sections-grid,
   .logout-actions-row {
     grid-template-columns: minmax(0, 1fr);
@@ -1456,23 +1510,43 @@ select {
     display: none;
   }
 
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .modal-box {
+    padding: 18px 16px;
+    border-radius: 18px;
+    max-height: 90dvh;
+  }
+
+  .poster-frame img {
+    max-height: 52vh;
+  }
+
   .brand-crest {
-    width: 34px;
-    height: 34px;
-    font-size: 0.72rem;
+    width: 32px;
+    height: 32px;
+    font-size: 0.7rem;
   }
 
   .brand-text strong {
-    font-size: 0.68rem;
+    font-size: 0.64rem;
   }
 
   .brand-text span {
-    font-size: 0.84rem;
+    font-size: 0.8rem;
+  }
+
+  .text-size-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 0.82rem;
   }
 
   .lang-btn {
-    padding: 4px 7px;
-    font-size: 0.7rem;
+    padding: 3px 6px;
+    font-size: 0.68rem;
   }
 
   .cream-mini-grid,

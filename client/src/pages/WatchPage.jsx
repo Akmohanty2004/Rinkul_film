@@ -85,7 +85,16 @@ export function WatchPage({ onOpenAuth, onOpenPay }) {
   return (
     <main className="theater-shell">
       <div className="container">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 10,
+            marginBottom: 20,
+          }}
+        >
           <Link to="/" className="btn btn-outline btn-sm">
             <ArrowLeft size={15} />
             Back to Home

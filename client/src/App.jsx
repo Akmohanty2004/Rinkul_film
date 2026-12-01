@@ -31,6 +31,36 @@ function ScrollToTop() {
   return null;
 }
 
+const ROUTE_TITLES = {
+  '/': 'Mission Shakti ra Maa (ମିଶନ୍ ଶକ୍ତି ର ମା) | Rinkulraj Films',
+  '/pass': '₹10 Watch Pass & Community Goal | Mission Shakti ra Maa',
+  '/story': 'Story Journey (Kahani) | Mission Shakti ra Maa',
+  '/why-watch': 'Why Watch | Mission Shakti ra Maa — Rinkulraj Films',
+  '/cast': 'Cast & Production Credits | Mission Shakti ra Maa',
+  '/how-to-watch': 'How to Watch Online | Mission Shakti ra Maa',
+  '/shg-booking': 'Village SHG Group Booking (₹100) | Rinkulraj Films',
+  '/watch': 'Private Theater Player | Mission Shakti ra Maa',
+  '/admin': 'Producer Admin Panel | Rinkulraj Films',
+  '/about': 'About Rinkulraj Films',
+  '/contact': 'Contact & Support | Rinkulraj Films',
+  '/privacy': 'Privacy Policy | Rinkulraj Films',
+  '/terms': 'Terms & Anti-Piracy Policy | Rinkulraj Films',
+  '/refund-policy': 'Refund & Cancellation Policy | Rinkulraj Films',
+};
+
+function DocumentTitleSync() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const clean = pathname.startsWith('/payment-status/') ? '/payment-status' : pathname;
+    if (clean === '/payment-status') {
+      document.title = 'Payment Status | Rinkulraj Films';
+      return;
+    }
+    document.title = ROUTE_TITLES[clean] || ROUTE_TITLES['/'];
+  }, [pathname]);
+  return null;
+}
+
 function AppShell({ initialData }) {
   const navigate = useNavigate();
   const { user, movie } = useAuth();
@@ -64,6 +94,9 @@ function AppShell({ initialData }) {
 
   const handleAuthSuccess = (authRes) => {
     setAuthModalOpen(false);
+    if (pendingAction?.type === 'login') {
+      return;
+    }
     if (
       pendingAction?.type === 'admin' ||
       (authRes?.user?.role === 'admin' &&
@@ -91,6 +124,7 @@ function AppShell({ initialData }) {
   return (
     <>
       <ScrollToTop />
+      <DocumentTitleSync />
       <OpeningReveal replayTrigger={replayTrigger} />
 
       <Navbar

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Lock, Mail, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -14,6 +14,36 @@ export function OtpLoginModal({ open, onClose, onSuccess }) {
   const [providerMode, setProviderMode] = useState('dev');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const emailInputRef = useRef(null);
+  const otpInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) {
+      setError('');
+      setLoading(false);
+      return undefined;
+    }
+
+    const focusTimer = window.setTimeout(() => {
+      if (step === 'email') {
+        emailInputRef.current?.focus();
+      } else {
+        otpInputRef.current?.focus();
+      }
+    }, 30);
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !loading) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open, step, loading, onClose]);
 
   if (!open) return null;
 
@@ -59,9 +89,23 @@ export function OtpLoginModal({ open, onClose, onSuccess }) {
   };
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      onClick={() => {
+        if (!loading) onClose();
+      }}
+    >
       <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
+        <button
+          type="button"
+          className="modal-close"
+          onClick={() => {
+            if (!loading) onClose();
+          }}
+          aria-label="Close"
+        >
           <X size={16} />
         </button>
 
@@ -91,9 +135,11 @@ export function OtpLoginModal({ open, onClose, onSuccess }) {
         {step === 'email' ? (
           <form onSubmit={handleSendOtp} className="form-grid">
             <input
+              ref={emailInputRef}
               className="input"
               type="email"
               required
+              autoComplete="email"
               placeholder="e.g. yourname@gmail.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -135,9 +181,11 @@ export function OtpLoginModal({ open, onClose, onSuccess }) {
             )}
 
             <input
+              ref={otpInputRef}
               className="input"
               type="text"
               inputMode="numeric"
+              autoComplete="one-time-code"
               maxLength={6}
               required
               placeholder="Enter 6-digit OTP"
@@ -151,6 +199,7 @@ export function OtpLoginModal({ open, onClose, onSuccess }) {
               <button
                 type="button"
                 className="btn btn-outline"
+                disabled={loading}
                 onClick={() => {
                   setStep('email');
                   setError('');
