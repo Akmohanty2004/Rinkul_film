@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { CheckCircle2, Clock, Play } from 'lucide-react';
 import { apiFetch } from '../utils/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { BrandLogo } from '../components/BrandLogo.jsx';
 
 export function PaymentStatusPage() {
   const { orderId } = useParams();
@@ -42,6 +43,9 @@ export function PaymentStatusPage() {
     <main className="theater-shell">
       <div className="container">
         <div className="card" style={{ maxWidth: 540, margin: '40px auto', textAlign: 'center', padding: 34 }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}>
+            <BrandLogo className="ticket-brand-logo" />
+          </div>
           {error ? (
             <>
               <h2 style={{ color: '#b91c1c' }}>Unable to Fetch Order</h2>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Flame } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { BrandLogo } from './BrandLogo.jsx';
 
 export function OpeningReveal({ replayTrigger, onDone }) {
   const { t } = useLanguage();
@@ -65,8 +65,8 @@ export function OpeningReveal({ replayTrigger, onDone }) {
       </button>
 
       <div className="opening-stage">
-        <div className="opening-diya">
-          <Flame size={34} color="#f6c453" />
+        <div className="opening-diya opening-logo-ring">
+          <BrandLogo className="opening-logo-img" />
         </div>
         <div className="opening-presents">{t.presents}</div>
         <h2 className="opening-title-odia">ମିଶନ୍ ଶକ୍ତି ର ମା</h2>

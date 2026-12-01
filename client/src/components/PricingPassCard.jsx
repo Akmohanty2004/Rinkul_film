@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, Lock, Play, ShieldCheck, Ticket } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { BrandLogo } from './BrandLogo.jsx';
 
 export function PricingPassCard({ onBuyIndividual, onBuyGroup }) {
   const { t } = useLanguage();
@@ -112,18 +113,21 @@ export function PricingPassCard({ onBuyIndividual, onBuyGroup }) {
                   marginBottom: 14,
                 }}
               >
-                <div>
-                  <span
-                    style={{
-                      fontSize: '0.74rem',
-                      letterSpacing: '0.14em',
-                      color: 'var(--amber-600)',
-                      fontWeight: 800,
-                    }}
-                  >
-                    RINKULRAJ DIGITAL PASS
-                  </span>
-                  <h3 style={{ margin: '2px 0 0', color: 'var(--bg-maroon)' }}>{t.filmTitle}</h3>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <BrandLogo className="ticket-brand-logo" />
+                  <div>
+                    <span
+                      style={{
+                        fontSize: '0.74rem',
+                        letterSpacing: '0.14em',
+                        color: 'var(--amber-600)',
+                        fontWeight: 800,
+                      }}
+                    >
+                      RINKULRAJ DIGITAL PASS
+                    </span>
+                    <h3 style={{ margin: '2px 0 0', color: 'var(--bg-maroon)' }}>{t.filmTitle}</h3>
+                  </div>
                 </div>
                 <span className={`ticket-stamp ${activePass ? '' : 'locked'}`}>
                   {activePass

@@ -3,6 +3,7 @@ import { Lock, Mail, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { apiFetch } from '../utils/api.js';
+import { BrandLogo } from './BrandLogo.jsx';
 
 export function OtpLoginModal({ open, onClose, onSuccess }) {
   const { lang } = useLanguage();
@@ -118,7 +119,8 @@ export function OtpLoginModal({ open, onClose, onSuccess }) {
             marginBottom: 8,
           }}
         >
-          <Mail size={20} />
+          <BrandLogo className="modal-brand-logo" />
+          <Mail size={18} />
           <strong>Email OTP Login</strong>
         </div>
         <h3 style={{ margin: '0 0 8px', color: 'var(--text-dark)' }}>

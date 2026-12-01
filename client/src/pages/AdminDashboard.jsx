@@ -4,6 +4,7 @@ import { ArrowLeft, LogOut, Plus, RefreshCw, ShieldCheck, Trash2 } from 'lucide-
 import { apiFetch } from '../utils/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ODISHA_DISTRICTS } from '../constants/odishaDistricts.js';
+import { BrandLogo } from '../components/BrandLogo.jsx';
 
 export function AdminDashboard({ onOpenAuth, onRequestLogout }) {
   const { user, refreshSession, refreshMovieStats } = useAuth();
@@ -231,12 +232,14 @@ export function AdminDashboard({ onOpenAuth, onRequestLogout }) {
           style={{
             display: 'flex',
             alignItems: 'center',
+            flexWrap: 'wrap',
             gap: 10,
             color: 'var(--bg-maroon)',
             margin: '0 0 18px',
           }}
         >
-          <ShieldCheck size={28} />
+          <BrandLogo className="inline-brand-logo" />
+          <ShieldCheck size={26} />
           Producer Admin Panel — Rinkulraj Films
         </h1>
 

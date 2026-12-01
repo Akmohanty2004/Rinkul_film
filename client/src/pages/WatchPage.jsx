@@ -4,6 +4,7 @@ import { ArrowLeft, Lock, ShieldAlert, Ticket } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { apiFetch } from '../utils/api.js';
 import { ProtectedPlayer } from '../components/ProtectedPlayer.jsx';
+import { BrandLogo } from '../components/BrandLogo.jsx';
 
 export function WatchPage({ onOpenAuth, onOpenPay }) {
   const { user, eligibility, loadingAuth, refreshSession } = useAuth();
@@ -99,7 +100,17 @@ export function WatchPage({ onOpenAuth, onOpenPay }) {
             <ArrowLeft size={15} />
             Back to Home
           </Link>
-          <span style={{ color: 'var(--bg-maroon)', fontWeight: 800, fontSize: '0.9rem' }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              color: 'var(--bg-maroon)',
+              fontWeight: 800,
+              fontSize: '0.9rem',
+            }}
+          >
+            <BrandLogo className="inline-brand-logo" />
             RINKULRAJ FILMS • PRIVATE THEATER ROOM
           </span>
         </div>

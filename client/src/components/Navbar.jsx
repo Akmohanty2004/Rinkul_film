@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { Mail, Play, ShieldCheck, Sparkles, Ticket, LogOut } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { BrandLogo } from './BrandLogo.jsx';
 
 export function Navbar({ onOpenAuth, onOpenPay, onReplayIntro, onRequestLogout }) {
   const { lang, setLang, t } = useLanguage();
@@ -20,7 +21,7 @@ export function Navbar({ onOpenAuth, onOpenPay, onReplayIntro, onRequestLogout }
     <header className="navbar">
       <div className="container navbar-inner">
         <Link to="/" className="brand">
-          <div className="brand-crest">RRF</div>
+          <BrandLogo className="brand-crest-logo" />
           <div className="brand-text">
             <strong>{t.brand}</strong>
             <span>ମିଶନ୍ ଶକ୍ତି ର ମା</span>

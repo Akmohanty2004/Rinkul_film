@@ -82,6 +82,10 @@ describe('Rinkulraj Films — Mission Shakti ra Maa PPV MERN Suite', () => {
     const posterRes = await request(app).get('/assets/mission-shakti-ra-maa-poster.jpg').expect(200);
     assert.ok(posterRes.body.length > 50000);
 
+    const logoRes = await request(app).get('/assets/rinkulraj-films-logo.jpg').expect(200);
+    assert.ok(logoRes.body.length > 50000);
+    assert.match(homeRes.text, /rinkulraj-films-logo\.jpg/);
+
     const movieApi = await request(app).get('/api/watch/movie').expect(200);
     assert.equal(movieApi.body.movie.slug, 'mission-shakti-ra-maa');
     assert.equal(movieApi.body.movie.privateStreamSlug, undefined);

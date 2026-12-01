@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Lock, RefreshCw, ShieldCheck, Ticket, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { apiFetch } from '../utils/api.js';
+import { BRAND_LOGO_URL, BrandLogo } from './BrandLogo.jsx';
 
 function loadRazorpayScript() {
   if (typeof window === 'undefined') return Promise.resolve(false);
@@ -112,7 +113,7 @@ export function CheckoutModal({
         orderType === 'SHG_GROUP_PASS'
           ? 'Mission Shakti ra Maa — SHG Group Pass'
           : 'Mission Shakti ra Maa — One-Time Watch Pass',
-      image: '/assets/mission-shakti-ra-maa-poster.jpg',
+      image: BRAND_LOGO_URL,
       order_id: order.razorpayOrderId,
       prefill: {
         email: user?.email || '',
@@ -206,7 +207,8 @@ export function CheckoutModal({
             fontWeight: 800,
           }}
         >
-          <Ticket size={19} />
+          <BrandLogo className="modal-brand-logo" />
+          <Ticket size={18} />
           <span>SECURE CHECKOUT</span>
         </div>
 

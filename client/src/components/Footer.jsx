@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { MessageCircle, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { BrandLogo } from './BrandLogo.jsx';
 
 export function Footer() {
   const { t } = useLanguage();
@@ -11,16 +12,19 @@ export function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <strong
-              style={{
-                color: 'var(--gold-400)',
-                fontSize: '1.1rem',
-                display: 'block',
-                marginBottom: 8,
-              }}
-            >
-              RINKULRAJ FILMS • ମିଶନ୍ ଶକ୍ତି ର ମା
-            </strong>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+              <BrandLogo className="footer-brand-logo" />
+              <strong
+                style={{
+                  color: 'var(--gold-400)',
+                  fontSize: '1.08rem',
+                  display: 'block',
+                  lineHeight: 1.3,
+                }}
+              >
+                RINKULRAJ FILMS • ମିଶନ୍ ଶକ୍ତି ର ମା
+              </strong>
+            </div>
             <p style={{ margin: '0 0 12px', color: '#f8ebd2', fontSize: '0.9rem' }}>
               Produced by Anju Mohanta & Team • Story, Screenplay, Lyrics & Direction by Nirmal Mohanta.
             </p>

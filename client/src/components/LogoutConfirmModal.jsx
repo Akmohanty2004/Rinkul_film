@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { LogOut, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { BrandLogo } from './BrandLogo.jsx';
 
 export function LogoutConfirmModal({ open, onClose }) {
   const { t } = useLanguage();
@@ -64,6 +65,23 @@ export function LogoutConfirmModal({ open, onClose }) {
         >
           <X size={16} />
         </button>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            color: 'var(--bg-maroon)',
+            fontWeight: 800,
+            fontSize: '0.8rem',
+            letterSpacing: '0.08em',
+            marginBottom: 14,
+          }}
+        >
+          <BrandLogo className="modal-brand-logo" />
+          <span>{t.brand}</span>
+        </div>
 
         <div className="logout-icon-badge" aria-hidden="true">
           <LogOut size={26} color="#ae131c" />

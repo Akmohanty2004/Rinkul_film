@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { ExternalLink, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { BrandLogo } from './BrandLogo.jsx';
 
 export function TrailerModal({ open, youtubeId = 'uheYhjOlJkw', onClose }) {
   const { t } = useLanguage();
@@ -23,9 +24,12 @@ export function TrailerModal({ open, youtubeId = 'uheYhjOlJkw', onClose }) {
           <X size={16} />
         </button>
 
-        <h3 style={{ margin: '0 0 6px', color: 'var(--bg-maroon)' }}>
-          {t.filmTitle} — Official Trailer
-        </h3>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+          <BrandLogo className="modal-brand-logo" />
+          <h3 style={{ margin: 0, color: 'var(--bg-maroon)' }}>
+            {t.filmTitle} — Official Trailer
+          </h3>
+        </div>
         <p style={{ margin: '0 0 14px', fontSize: '0.88rem', color: 'var(--text-muted)' }}>
           {t.presents}
         </p>

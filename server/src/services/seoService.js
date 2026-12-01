@@ -132,6 +132,7 @@ export function buildHeadTags({ reqPath, movie }) {
   const meta = ROUTE_META[cleanPath] || ROUTE_META['/'];
   const canonicalUrl = `${env.publicBaseUrl}${cleanPath === '/' ? '' : cleanPath}`;
   const posterAbs = `${env.publicBaseUrl}${movie?.posterUrl || '/assets/mission-shakti-ra-maa-poster.jpg'}`;
+  const logoAbs = `${env.publicBaseUrl}/assets/rinkulraj-films-logo.jpg`;
 
   const movieSchema = {
     '@context': 'https://schema.org',
@@ -145,7 +146,11 @@ export function buildHeadTags({ reqPath, movie }) {
     genre: movie?.genre || 'Docu-Drama',
     director: { '@type': 'Person', name: 'Nirmal Mohanta' },
     producer: { '@type': 'Person', name: 'Anju Mohanta' },
-    productionCompany: { '@type': 'Organization', name: 'Rinkulraj Films' },
+    productionCompany: {
+      '@type': 'Organization',
+      name: 'Rinkulraj Films',
+      logo: logoAbs,
+    },
     actor: (movie?.cast || []).map((c) => ({ '@type': 'Person', name: c.nameEn })),
     potentialAction: {
       '@type': 'WatchAction',
@@ -184,7 +189,7 @@ export function buildHeadTags({ reqPath, movie }) {
     '@type': 'Organization',
     name: 'Rinkulraj Films',
     url: env.publicBaseUrl,
-    logo: posterAbs,
+    logo: logoAbs,
   };
 
   return `
