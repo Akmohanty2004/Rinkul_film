@@ -64,9 +64,15 @@ export function Footer() {
 
           <div>
             <strong style={{ color: '#fff', display: 'block', marginBottom: 10 }}>
-              Policies & Info
+              Film Sections & Policies
             </strong>
             <div className="footer-links">
+              <Link to="/pass">{t.navPass}</Link>
+              <Link to="/story">{t.navStory}</Link>
+              <Link to="/why-watch">{t.navWhyWatch}</Link>
+              <Link to="/cast">{t.navCast}</Link>
+              <Link to="/how-to-watch">{t.navHowToWatch}</Link>
+              <Link to="/shg-booking">{t.navShg}</Link>
               <Link to="/about">About Rinkulraj Films</Link>
               <Link to="/contact">Contact Us</Link>
               <Link to="/privacy">Privacy Policy</Link>

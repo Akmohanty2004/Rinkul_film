@@ -64,16 +64,20 @@ describe('Rinkulraj Films — Mission Shakti ra Maa PPV MERN Suite', () => {
     }
   });
 
-  it('serves Google-ready SSR HTML, Movie/WatchAction JSON-LD, sitemap.xml, and robots.txt', async () => {
+  it('serves Google-ready SSR HTML across all separated pages, Movie/WatchAction JSON-LD, sitemap.xml, and robots.txt', async () => {
     const homeRes = await request(app).get('/').expect(200);
     assert.match(homeRes.text, /ମିଶନ୍ ଶକ୍ତି ର ମା/);
     assert.match(homeRes.text, /hero-title/);
-    assert.match(homeRes.text, /ticket-stub/);
+    assert.match(homeRes.text, /explore-sections-grid/);
     assert.match(homeRes.text, /<meta property="og:image"/);
     assert.match(homeRes.text, /<link rel="canonical"/);
     assert.match(homeRes.text, /"@type":"Movie"/);
     assert.match(homeRes.text, /"@type":"WatchAction"/);
     assert.match(homeRes.text, /"@type":"VideoObject"/);
+
+    const passRes = await request(app).get('/pass').expect(200);
+    assert.match(passRes.text, /ticket-stub/);
+    assert.match(passRes.text, /section-tabs-bar/);
 
     const posterRes = await request(app).get('/assets/mission-shakti-ra-maa-poster.jpg').expect(200);
     assert.ok(posterRes.body.length > 50000);
@@ -82,7 +86,19 @@ describe('Rinkulraj Films — Mission Shakti ra Maa PPV MERN Suite', () => {
     assert.equal(movieApi.body.movie.slug, 'mission-shakti-ra-maa');
     assert.equal(movieApi.body.movie.privateStreamSlug, undefined);
 
-    for (const p of ['/shg-booking', '/about', '/contact', '/privacy', '/terms', '/refund-policy']) {
+    for (const p of [
+      '/pass',
+      '/story',
+      '/why-watch',
+      '/cast',
+      '/how-to-watch',
+      '/shg-booking',
+      '/about',
+      '/contact',
+      '/privacy',
+      '/terms',
+      '/refund-policy',
+    ]) {
       await request(app).get(p).expect(200);
     }
 
@@ -92,6 +108,8 @@ describe('Rinkulraj Films — Mission Shakti ra Maa PPV MERN Suite', () => {
 
     const sitemapRes = await request(app).get('/sitemap.xml').expect(200);
     assert.match(sitemapRes.text, /<urlset/);
+    assert.match(sitemapRes.text, /\/pass/);
+    assert.match(sitemapRes.text, /\/story/);
     assert.match(sitemapRes.text, /\/shg-booking/);
   });
 

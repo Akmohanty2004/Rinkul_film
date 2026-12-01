@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Plus, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
+import { ArrowLeft, LogOut, Plus, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
 import { apiFetch } from '../utils/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ODISHA_DISTRICTS } from '../constants/odishaDistricts.js';
 
-export function AdminDashboard({ onOpenAuth }) {
+export function AdminDashboard({ onOpenAuth, onRequestLogout }) {
   const { user, refreshSession, refreshMovieStats } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -211,12 +211,20 @@ export function AdminDashboard({ onOpenAuth }) {
             Back to Home
           </Link>
 
-          {data && (
-            <button type="button" className="btn btn-outline btn-sm" onClick={loadOverview}>
-              <RefreshCw size={14} />
-              Refresh Live Data
-            </button>
-          )}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {data && (
+              <button type="button" className="btn btn-outline btn-sm" onClick={loadOverview}>
+                <RefreshCw size={14} />
+                Refresh Live Data
+              </button>
+            )}
+            {user && onRequestLogout && (
+              <button type="button" className="btn btn-outline btn-sm" onClick={onRequestLogout}>
+                <LogOut size={14} />
+                Logout ({user.maskedEmail})
+              </button>
+            )}
+          </div>
         </div>
 
         <h1

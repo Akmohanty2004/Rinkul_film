@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { Play, ShieldCheck, Sparkles, Ticket, LogOut } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
-export function Navbar({ onOpenAuth, onOpenPay, onReplayIntro }) {
+export function Navbar({ onOpenAuth, onOpenPay, onReplayIntro, onRequestLogout }) {
   const { lang, setLang, t } = useLanguage();
-  const { user, eligibility, logout } = useAuth();
+  const { user, eligibility } = useAuth();
   const [largeText, setLargeText] = useState(false);
   const hasActivePass = Boolean(eligibility?.canWatch);
 
@@ -27,14 +27,35 @@ export function Navbar({ onOpenAuth, onOpenPay, onReplayIntro }) {
           </div>
         </Link>
 
-        <nav className="nav-links">
-          <a href="/#story">{t.navStory}</a>
-          <a href="/#cast">{t.navCast}</a>
-          <a href="/#shg-booking">{t.navShg}</a>
-          <Link to="/admin" style={{ color: 'var(--gold-400)', fontWeight: 700 }}>
+        <nav className="nav-links" aria-label="Main Navigation">
+          <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>
+            {t.navHome}
+          </NavLink>
+          <NavLink to="/pass" className={({ isActive }) => (isActive ? 'active' : '')}>
+            {t.navPass}
+          </NavLink>
+          <NavLink to="/story" className={({ isActive }) => (isActive ? 'active' : '')}>
+            {t.navStory}
+          </NavLink>
+          <NavLink to="/why-watch" className={({ isActive }) => (isActive ? 'active' : '')}>
+            {t.navWhyWatch}
+          </NavLink>
+          <NavLink to="/cast" className={({ isActive }) => (isActive ? 'active' : '')}>
+            {t.navCast}
+          </NavLink>
+          <NavLink to="/how-to-watch" className={({ isActive }) => (isActive ? 'active' : '')}>
+            {t.navHowToWatch}
+          </NavLink>
+          <NavLink to="/shg-booking" className={({ isActive }) => (isActive ? 'active' : '')}>
+            {t.navShg}
+          </NavLink>
+          <NavLink
+            to="/admin"
+            className={({ isActive }) => `nav-admin-link ${isActive ? 'active' : ''}`}
+          >
             <ShieldCheck size={14} style={{ verticalAlign: 'middle', marginRight: 4 }} />
-            Admin
-          </Link>
+            {t.navAdmin}
+          </NavLink>
         </nav>
 
         <div className="nav-actions">
@@ -46,7 +67,7 @@ export function Navbar({ onOpenAuth, onOpenPay, onReplayIntro }) {
               title={t.replayIntro}
             >
               <Sparkles size={14} />
-              <span>{t.replayIntro}</span>
+              <span className="hide-md-label">{t.replayIntro}</span>
             </button>
           )}
 
@@ -97,7 +118,7 @@ export function Navbar({ onOpenAuth, onOpenPay, onReplayIntro }) {
             <button
               type="button"
               className="btn btn-outline-dark btn-sm"
-              onClick={logout}
+              onClick={onRequestLogout}
               title={`Logout ${user.maskedEmail}`}
               aria-label="Logout"
             >

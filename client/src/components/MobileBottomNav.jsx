@@ -1,29 +1,61 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Clapperboard, Home, Play, ShieldCheck, Users } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
-export function MobileBottomNav({ onOpenTrailer }) {
+export function MobileBottomNav({ trailerOpen = false, onOpenTrailer, onCloseTrailer }) {
+  const { pathname } = useLocation();
+  const { t } = useLanguage();
+
+  const handleLinkClick = () => {
+    onCloseTrailer?.();
+  };
+
   return (
     <nav className="mobile-bottom-nav" aria-label="Mobile Navigation">
-      <a href="/#top" className="mobile-bottom-item active">
+      <Link
+        to="/"
+        onClick={handleLinkClick}
+        className={`mobile-bottom-item ${!trailerOpen && pathname === '/' ? 'active' : ''}`}
+      >
         <Home size={18} />
-        <span>ଘର</span>
-      </a>
-      <a href="/#story" className="mobile-bottom-item">
+        <span>{t.navHome}</span>
+      </Link>
+
+      <Link
+        to="/story"
+        onClick={handleLinkClick}
+        className={`mobile-bottom-item ${!trailerOpen && pathname === '/story' ? 'active' : ''}`}
+      >
         <Clapperboard size={18} />
-        <span>Kahani</span>
-      </a>
-      <button type="button" className="mobile-bottom-item" onClick={onOpenTrailer}>
+        <span>{t.navStory}</span>
+      </Link>
+
+      <button
+        type="button"
+        className={`mobile-bottom-item ${trailerOpen ? 'active' : ''}`}
+        onClick={onOpenTrailer}
+      >
         <Play size={18} />
-        <span>Trailer</span>
+        <span>{t.navTrailer}</span>
       </button>
-      <a href="/#shg-booking" className="mobile-bottom-item">
+
+      <Link
+        to="/shg-booking"
+        onClick={handleLinkClick}
+        className={`mobile-bottom-item ${!trailerOpen && pathname === '/shg-booking' ? 'active' : ''}`}
+      >
         <Users size={18} />
-        <span>SHG Booking</span>
-      </a>
-      <Link to="/admin" className="mobile-bottom-item">
+        <span>{t.navShg}</span>
+      </Link>
+
+      <Link
+        to="/admin"
+        onClick={handleLinkClick}
+        className={`mobile-bottom-item ${!trailerOpen && pathname === '/admin' ? 'active' : ''}`}
+      >
         <ShieldCheck size={18} />
-        <span>Admin</span>
+        <span>{t.navAdmin}</span>
       </Link>
     </nav>
   );

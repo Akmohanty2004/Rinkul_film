@@ -1,5 +1,5 @@
-import React, { useCallback, useState } from 'react';
-import { Route, Routes, useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext.jsx';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { OpeningReveal } from './components/OpeningReveal.jsx';
@@ -8,6 +8,14 @@ import { MobileBottomNav } from './components/MobileBottomNav.jsx';
 import { TrailerModal } from './components/TrailerModal.jsx';
 import { OtpLoginModal } from './components/OtpLoginModal.jsx';
 import { CheckoutModal } from './components/CheckoutModal.jsx';
+import { LogoutConfirmModal } from './components/LogoutConfirmModal.jsx';
+import { SectionPageLayout } from './components/SectionNavTabs.jsx';
+import { PricingPassCard } from './components/PricingPassCard.jsx';
+import { StoryJourney } from './components/StoryJourney.jsx';
+import { WhyWatchSection } from './components/WhyWatchSection.jsx';
+import { CastAndCrew } from './components/CastAndCrew.jsx';
+import { HowToWatchSteps } from './components/HowToWatchSteps.jsx';
+import { ShgBookingSection } from './components/ShgBookingSection.jsx';
 import { Footer } from './components/Footer.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { WatchPage } from './pages/WatchPage.jsx';
@@ -15,12 +23,21 @@ import { PaymentStatusPage } from './pages/PaymentStatusPage.jsx';
 import { LegalPage } from './pages/LegalPages.jsx';
 import { AdminDashboard } from './pages/AdminDashboard.jsx';
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [pathname]);
+  return null;
+}
+
 function AppShell({ initialData }) {
   const navigate = useNavigate();
   const { user, movie } = useAuth();
   const [replayTrigger, setReplayTrigger] = useState(0);
   const [trailerOpen, setTrailerOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState(null); // { type: 'pay' | 'watch', orderType, shgBooking }
   const [checkoutState, setCheckoutState] = useState({
     open: false,
@@ -73,12 +90,14 @@ function AppShell({ initialData }) {
 
   return (
     <>
+      <ScrollToTop />
       <OpeningReveal replayTrigger={replayTrigger} />
 
       <Navbar
         onOpenAuth={handleOpenAuth}
         onOpenPay={(type) => handleRequestPay(type)}
         onReplayIntro={() => setReplayTrigger((n) => n + 1)}
+        onRequestLogout={() => setLogoutModalOpen(true)}
       />
 
       <Routes>
@@ -86,24 +105,66 @@ function AppShell({ initialData }) {
           path="/"
           element={
             <HomePage
-              initialCenters={initialData?.shgCenters || []}
               onOpenTrailer={() => setTrailerOpen(true)}
-              onOpenAuth={handleOpenAuth}
               onOpenPay={(type) => handleRequestPay(type)}
-              onPayGroupBooking={(booking) => handleRequestPay('SHG_GROUP_PASS', booking)}
             />
+          }
+        />
+        <Route
+          path="/pass"
+          element={
+            <SectionPageLayout currentPath="/pass">
+              <PricingPassCard
+                onBuyIndividual={() => handleRequestPay('INDIVIDUAL_PPV')}
+                onBuyGroup={() => handleRequestPay('SHG_GROUP_PASS')}
+              />
+            </SectionPageLayout>
+          }
+        />
+        <Route
+          path="/story"
+          element={
+            <SectionPageLayout currentPath="/story">
+              <StoryJourney />
+            </SectionPageLayout>
+          }
+        />
+        <Route
+          path="/why-watch"
+          element={
+            <SectionPageLayout currentPath="/why-watch">
+              <WhyWatchSection />
+            </SectionPageLayout>
+          }
+        />
+        <Route
+          path="/cast"
+          element={
+            <SectionPageLayout currentPath="/cast">
+              <CastAndCrew />
+            </SectionPageLayout>
+          }
+        />
+        <Route
+          path="/how-to-watch"
+          element={
+            <SectionPageLayout currentPath="/how-to-watch">
+              <HowToWatchSteps
+                onOpenAuth={handleOpenAuth}
+                onOpenPay={(type) => handleRequestPay(type)}
+              />
+            </SectionPageLayout>
           }
         />
         <Route
           path="/shg-booking"
           element={
-            <HomePage
-              initialCenters={initialData?.shgCenters || []}
-              onOpenTrailer={() => setTrailerOpen(true)}
-              onOpenAuth={handleOpenAuth}
-              onOpenPay={(type) => handleRequestPay(type)}
-              onPayGroupBooking={(booking) => handleRequestPay('SHG_GROUP_PASS', booking)}
-            />
+            <SectionPageLayout currentPath="/shg-booking">
+              <ShgBookingSection
+                initialCenters={initialData?.shgCenters || []}
+                onPayGroupBooking={(booking) => handleRequestPay('SHG_GROUP_PASS', booking)}
+              />
+            </SectionPageLayout>
           }
         />
         <Route
@@ -123,12 +184,30 @@ function AppShell({ initialData }) {
         <Route path="/refund-policy" element={<LegalPage pageKey="refund" />} />
         <Route
           path="/admin"
-          element={<AdminDashboard onOpenAuth={handleOpenAuth} />}
+          element={
+            <AdminDashboard
+              onOpenAuth={handleOpenAuth}
+              onRequestLogout={() => setLogoutModalOpen(true)}
+            />
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <HomePage
+              onOpenTrailer={() => setTrailerOpen(true)}
+              onOpenPay={(type) => handleRequestPay(type)}
+            />
+          }
         />
       </Routes>
 
       <Footer />
-      <MobileBottomNav onOpenTrailer={() => setTrailerOpen(true)} />
+      <MobileBottomNav
+        trailerOpen={trailerOpen}
+        onOpenTrailer={() => setTrailerOpen(true)}
+        onCloseTrailer={() => setTrailerOpen(false)}
+      />
 
       <TrailerModal
         open={trailerOpen}
@@ -149,6 +228,11 @@ function AppShell({ initialData }) {
         onClose={() =>
           setCheckoutState({ open: false, orderType: 'INDIVIDUAL_PPV', shgBooking: null })
         }
+      />
+
+      <LogoutConfirmModal
+        open={logoutModalOpen}
+        onClose={() => setLogoutModalOpen(false)}
       />
     </>
   );

@@ -2,12 +2,27 @@ import React from 'react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
+const FALLBACK_CAST = [
+  { initial: 'A', nameOr: 'ଆଶ୍ରୁମୋଚନ ମହାନ୍ତି', nameEn: 'Ashrumochan Mohanty', roleOr: 'ମୁଖ୍ୟ କଳାକାର', roleHi: 'मुख्य कलाकार', roleEn: 'Lead Cast' },
+  { initial: 'B', nameOr: 'ବ୍ରଜ ସିଂହ', nameEn: 'Brajo Singh', roleOr: 'ମୁଖ୍ୟ କଳାକାର', roleHi: 'मुख्य कलाकार', roleEn: 'Lead Cast' },
+  { initial: 'I', nameOr: 'ଇଶା ବେବର୍ତ୍ତା', nameEn: 'Isha Bebarta', roleOr: 'ମୁଖ୍ୟ କଳାକାର', roleHi: 'मुख्य कलाकार', roleEn: 'Lead Cast' },
+  { initial: 'M', nameOr: 'ମୁନ୍ନା ମୋଦି', nameEn: 'Munna Modi', roleOr: 'ମୁଖ୍ୟ କଳାକାର', roleHi: 'मुख्य कलाकार', roleEn: 'Lead Cast' },
+  { initial: 'C', nameOr: 'ଚକ୍ରଧର ହେମ୍ବ୍ରମ୍', nameEn: 'Chakradhar Hembram', roleOr: 'ମୁଖ୍ୟ କଳାକାର', roleHi: 'मुख्य कलाकार', roleEn: 'Lead Cast' },
+  { initial: 'R', nameOr: 'ରାଣୀ ଦେଓଗମ୍', nameEn: 'Rani Deogam', roleOr: 'ମୁଖ୍ୟ କଳାକାର', roleHi: 'मुख्य कलाकार', roleEn: 'Lead Cast' },
+];
+
+const FALLBACK_CREW = [
+  { labelOr: 'ପ୍ରଯୋଜକ', labelHi: 'निर्माता', labelEn: 'Producer', value: 'Anju Mohanta & Team (ଅଞ୍ଜୁ ମହାନ୍ତ)' },
+  { labelOr: 'କାହାଣୀ / ସଂଳାପ / ଗୀତ / ନିର୍ଦ୍ଦେଶନା', labelHi: 'कहानी / संवाद / गीत / निर्देशन', labelEn: 'Story, Dialogue, Lyrics, Screenplay & Direction', value: 'Nirmal Mohanta (ନିର୍ମଳ ମହାନ୍ତ)' },
+  { labelOr: 'ସଙ୍ଗୀତ', labelHi: 'संगीत', labelEn: 'Music', value: 'Shantunu Mallick (ଶାନ୍ତନୁ ମଲ୍ଲିକ)' },
+];
+
 export function CastAndCrew() {
   const { lang, t } = useLanguage();
   const { movie } = useAuth();
 
-  const cast = movie?.cast || [];
-  const crew = movie?.crew || [];
+  const cast = movie?.cast?.length ? movie.cast : FALLBACK_CAST;
+  const crew = movie?.crew?.length ? movie.crew : FALLBACK_CREW;
   const suffix = lang === 'hi' ? 'Hi' : lang === 'en' ? 'En' : 'Or';
 
   return (

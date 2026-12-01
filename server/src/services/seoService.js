@@ -12,6 +12,11 @@ export function buildRobotsTxt() {
   return [
     'User-agent: *',
     'Allow: /',
+    'Allow: /pass',
+    'Allow: /story',
+    'Allow: /why-watch',
+    'Allow: /cast',
+    'Allow: /how-to-watch',
     'Allow: /shg-booking',
     'Allow: /about',
     'Allow: /contact',
@@ -32,6 +37,11 @@ export function buildSitemapXml() {
   const today = new Date().toISOString().split('T')[0];
   const pages = [
     { loc: '/', priority: '1.0', changefreq: 'daily' },
+    { loc: '/pass', priority: '0.9', changefreq: 'weekly' },
+    { loc: '/story', priority: '0.8', changefreq: 'monthly' },
+    { loc: '/why-watch', priority: '0.7', changefreq: 'monthly' },
+    { loc: '/cast', priority: '0.7', changefreq: 'monthly' },
+    { loc: '/how-to-watch', priority: '0.7', changefreq: 'monthly' },
     { loc: '/shg-booking', priority: '0.8', changefreq: 'weekly' },
     { loc: '/about', priority: '0.6', changefreq: 'monthly' },
     { loc: '/contact', priority: '0.6', changefreq: 'monthly' },
@@ -63,6 +73,31 @@ const ROUTE_META = {
       'Mission Shakti ra Maa (ମିଶନ୍ ଶକ୍ତି ର ମା) | Watch Official Odia Docu-Drama — Rinkulraj Films',
     description:
       'Watch Rinkulraj Films presents Mission Shakti ra Maa (ମିଶନ୍ ଶକ୍ତି ର ମା) starring Ashrumochan Mohanty & Isha Bebarta. Pay ₹10 via UPI for a protected one-time online screening.',
+  },
+  '/pass': {
+    title: '₹10 Watch Pass & Community Goal | Mission Shakti ra Maa — Rinkulraj Films',
+    description:
+      'Unlock a one-time ₹10 UPI Pay-Per-View ticket to watch Mission Shakti ra Maa online with a 12-hour network resume window.',
+  },
+  '/story': {
+    title: 'Story Journey (Kahani) | Mission Shakti ra Maa — Rinkulraj Films',
+    description:
+      'Explore the 4 inspiring chapters of Mission Shakti ra Maa — from village struggle to SHG self-reliance across Odisha.',
+  },
+  '/why-watch': {
+    title: 'Why Watch Mission Shakti ra Maa | Rinkulraj Films',
+    description:
+      'Discover why families, daughters, and Self-Help Group mothers across Odisha connect with Mission Shakti ra Maa.',
+  },
+  '/cast': {
+    title: 'Cast & Production Credits | Mission Shakti ra Maa — Rinkulraj Films',
+    description:
+      'Meet the cast and production team behind Mission Shakti ra Maa, produced by Anju Mohanta and directed by Nirmal Mohanta.',
+  },
+  '/how-to-watch': {
+    title: 'How to Watch Online in 3 Steps | Mission Shakti ra Maa — Rinkulraj Films',
+    description:
+      'Email OTP login, ₹10 UPI payment via Razorpay, and encrypted single-view theater playback explained in 3 easy steps.',
   },
   '/shg-booking': {
     title: 'Gaon-wise SHG Group Booking | Mission Shakti ra Maa — Rinkulraj Films',
@@ -117,7 +152,7 @@ export function buildHeadTags({ reqPath, movie }) {
       actionStatus: 'PotentialActionStatus',
       target: {
         '@type': 'EntryPoint',
-        urlTemplate: `${env.publicBaseUrl}/#watch-pass`,
+        urlTemplate: `${env.publicBaseUrl}/pass`,
         actionPlatform: [
           'http://schema.org/DesktopWebPlatform',
           'http://schema.org/MobileWebPlatform',
