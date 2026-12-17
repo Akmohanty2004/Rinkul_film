@@ -16,6 +16,8 @@
     "build": "npm run build --workspace=client",
     "start": "npm run start --workspace=server",
     "seed": "npm run seed --workspace=server",
+    "encode:movie": "node server/scripts/encodeHlsSample.js",
+    "upload:r2": "node server/scripts/uploadMovieToR2.js",
     "test": "npm test --workspace=server"
   },
   "devDependencies": {

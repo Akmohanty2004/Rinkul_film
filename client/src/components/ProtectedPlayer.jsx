@@ -34,8 +34,15 @@ export function ProtectedPlayer({ streamSession, onPassLocked }) {
       hls = new Hls({
         enableWorker: true,
         lowLatencyMode: false,
-        xhrSetup: (xhr) => {
-          xhr.withCredentials = true;
+        xhrSetup: (xhr, url) => {
+          // Send HttpOnly auth cookies only to our own API origin;
+          // Cloudflare R2 presigned segment URLs reject credentialed cross-origin requests.
+          try {
+            const targetOrigin = new URL(url, window.location.origin).origin;
+            xhr.withCredentials = targetOrigin === window.location.origin;
+          } catch {
+            xhr.withCredentials = false;
+          }
         },
       });
       hlsRef.current = hls;
@@ -53,6 +60,10 @@ export function ProtectedPlayer({ streamSession, onPassLocked }) {
         } else if (data?.fatal && data?.response?.code === 409) {
           hls.destroy();
           onPassLocked?.('SESSION_SUPERSEDED');
+        } else if (data?.fatal && data?.type === Hls.ErrorTypes.NETWORK_ERROR) {
+          setStatusError(
+            'Stream segment blocked or network dropped. If streaming via Cloudflare R2, check bucket CORS configuration and reload.'
+          );
         }
       });
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {

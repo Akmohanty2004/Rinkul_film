@@ -3,6 +3,12 @@ import { connectDb } from '../server/src/config/db.js';
 import { createApp } from '../server/src/app.js';
 import { ensureBootstrapData } from '../server/src/config/bootstrap.js';
 
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
+
 let appInstance = null;
 let initPromise = null;
 

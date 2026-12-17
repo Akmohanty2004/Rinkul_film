@@ -6,6 +6,8 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { after, before, describe, it } from 'node:test';
 import request from 'supertest';
+import { GetObjectCommand } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 process.env.NODE_ENV = 'test';
 process.env.EMAIL_PROVIDER = 'dev';
@@ -19,6 +21,11 @@ const { seedDatabase } = await import('../scripts/seedMovieAndShg.js');
 const { generateEncryptedHls } = await import('../scripts/encodeHlsSample.js');
 const { WatchPass } = await import('../src/models/WatchPass.js');
 const { PaymentOrder } = await import('../src/models/PaymentOrder.js');
+const { ShgBooking } = await import('../src/models/ShgBooking.js');
+const { signCheckoutPayload, verifyCheckoutSignature } = await import(
+  '../src/services/razorpayService.js'
+);
+const { createR2Client } = await import('../src/services/streamingService.js');
 
 const TEST_MONGO_PORT = 27099;
 let mongodProc = null;
@@ -347,5 +354,100 @@ describe('Rinkulraj Films — Mission Shakti ra Maa PPV MERN Suite', () => {
 
     const khordhaRes = await request(app).get('/api/shg/centers?district=Khordha').expect(200);
     assert.ok(khordhaRes.body.centers.some((c) => c.groupName === 'Maa Ugratara SHG'));
+  });
+
+  it('verifies /api/payments/verify HMAC flow for ₹100 SHG Pass, /api/health flags, and Cloudflare R2 presigned URLs', async () => {
+    const health = await request(app).get('/api/health').expect(200);
+    assert.equal(health.body.ok, true);
+    assert.equal(health.body.dbConnected, true);
+    assert.ok(['razorpay', 'simulator'].includes(health.body.paymentMode));
+    assert.equal(typeof health.body.r2Configured, 'boolean');
+
+    // Login user via Email OTP
+    const userAgent = request.agent(app);
+    const otpRes = await userAgent
+      .post('/api/auth/send-otp')
+      .send({ email: 'shg.payer@gmail.com', lang: 'en' })
+      .expect(200);
+    await userAgent
+      .post('/api/auth/verify-otp')
+      .send({ email: 'shg.payer@gmail.com', otp: otpRes.body.devOtp })
+      .expect(200);
+
+    // Create SHG Booking + linked ₹100 SHG_GROUP_PASS order
+    const bookingRes = await userAgent
+      .post('/api/shg/bookings')
+      .send({
+        groupName: 'Maa Ambika SHG',
+        village: 'Basta',
+        block: 'Basta',
+        district: 'Balasore',
+        leaderName: 'Minati Jena',
+        mobile: '9876543210',
+        womenCount: 30,
+        showDate: '2026-12-25',
+        venue: 'Community Hall',
+      })
+      .expect(201);
+
+    const shgBookingId = bookingRes.body.booking.id;
+    const orderRes = await userAgent
+      .post('/api/payments/create-order')
+      .send({ orderType: 'SHG_GROUP_PASS', shgBookingId })
+      .expect(201);
+    assert.equal(orderRes.body.order.amountPaise, 10000);
+    assert.equal(orderRes.body.order.amountInr, 100);
+
+    const orderId = orderRes.body.order.razorpayOrderId;
+    const paymentId = 'pay_verify_shg_001';
+    const sig = signCheckoutPayload({
+      orderId,
+      paymentId,
+      providerMode: orderRes.body.order.providerMode,
+    });
+    assert.equal(
+      verifyCheckoutSignature({
+        orderId,
+        paymentId,
+        signature: sig,
+        providerMode: orderRes.body.order.providerMode,
+      }),
+      true
+    );
+
+    const verifyPay = await userAgent
+      .post('/api/payments/verify')
+      .send({
+        razorpay_order_id: orderId,
+        razorpay_payment_id: paymentId,
+        razorpay_signature: sig,
+        paymentMethod: 'upi',
+      })
+      .expect(200);
+    assert.equal(verifyPay.body.ok, true);
+    assert.equal(verifyPay.body.watchPass.passType, 'SHG_GROUP');
+
+    const updatedShg = await ShgBooking.findById(shgBookingId).lean();
+    assert.equal(updatedShg.paymentStatus, 'PAID');
+
+    // Verify Cloudflare R2 client configuration + presigned URL without S3 CRC32 checksum headers
+    const r2 = createR2Client({
+      streamProvider: 'cloudflare_r2',
+      cloudflareAccountId: 'acct123demo',
+      r2AccessKeyId: 'r2keydemo',
+      r2SecretAccessKey: 'r2secretdemo',
+    });
+    assert.ok(r2, 'R2 S3 client should initialize when all R2 keys exist');
+    const signedSegUrl = await getSignedUrl(
+      r2,
+      new GetObjectCommand({
+        Bucket: 'rinkulraj-private',
+        Key: 'movies/mission-shakti-ra-maa/720p/seg_000.ts',
+      }),
+      { expiresIn: 3600 }
+    );
+    assert.match(signedSegUrl, /acct123demo\.r2\.cloudflarestorage\.com/);
+    assert.match(signedSegUrl, /X-Amz-Signature=/);
+    assert.equal(signedSegUrl.includes('x-amz-checksum'), false);
   });
 });

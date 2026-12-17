@@ -11,9 +11,11 @@ router.post('/razorpay', async (req, res, next) => {
     const signature = req.headers['x-razorpay-signature'];
     const rawBody = Buffer.isBuffer(req.body)
       ? req.body.toString('utf8')
-      : typeof req.body === 'string'
-        ? req.body
-        : '';
+      : Buffer.isBuffer(req.rawBody)
+        ? req.rawBody.toString('utf8')
+        : typeof req.body === 'string'
+          ? req.body
+          : '';
 
     if (!rawBody || !verifyWebhookSignature(rawBody, signature)) {
       return res.status(400).json({ ok: false, message: 'Invalid webhook signature' });

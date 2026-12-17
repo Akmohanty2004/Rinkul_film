@@ -11,20 +11,40 @@ import { WatchPass } from '../models/WatchPass.js';
 const SAFE_SEGMENT_RE = /^[a-zA-Z0-9_-]+\.(ts|m4s|mp4)$/;
 const SAFE_QUALITY_RE = /^(360p|480p|720p|1080p)$/;
 
-const r2Client =
-  env.streamProvider === 'cloudflare_r2' &&
-  env.cloudflareAccountId &&
-  env.r2AccessKeyId &&
-  env.r2SecretAccessKey
-    ? new S3Client({
-        region: 'auto',
-        endpoint: `https://${env.cloudflareAccountId}.r2.cloudflarestorage.com`,
-        credentials: {
-          accessKeyId: env.r2AccessKeyId,
-          secretAccessKey: env.r2SecretAccessKey,
-        },
-      })
-    : null;
+export function createR2Client(config = env) {
+  if (
+    config.streamProvider !== 'cloudflare_r2' ||
+    !config.cloudflareAccountId ||
+    !config.r2AccessKeyId ||
+    !config.r2SecretAccessKey
+  ) {
+    return null;
+  }
+
+  return new S3Client({
+    region: 'auto',
+    endpoint: `https://${config.cloudflareAccountId}.r2.cloudflarestorage.com`,
+    credentials: {
+      accessKeyId: config.r2AccessKeyId,
+      secretAccessKey: config.r2SecretAccessKey,
+    },
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
+  });
+}
+
+const r2Client = createR2Client(env);
+
+function assertR2Configured() {
+  if (env.streamProvider !== 'cloudflare_r2') return;
+  if (!r2Client || !env.r2BucketName) {
+    const err = new Error(
+      'Cloudflare R2 streaming is enabled but CLOUDFLARE_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, or R2_BUCKET_NAME is missing.'
+    );
+    err.statusCode = 503;
+    throw err;
+  }
+}
 
 export function getPrivateMovieDir(slug) {
   const safeSlug = path.basename(slug);
@@ -114,6 +134,7 @@ export async function authorizeStreamToken(token, passId, allowedScopes, expecte
 }
 
 async function readPrivateText(slug, relativeFilePath) {
+  assertR2Configured();
   if (r2Client && env.r2BucketName) {
     const key = `movies/${slug}/${relativeFilePath}`;
     const res = await r2Client.send(
@@ -223,6 +244,7 @@ export async function buildRewrittenVariantPlaylist({ pass, movie, sessionId, qu
 }
 
 export async function readAesKeyBytes(slug) {
+  assertR2Configured();
   if (r2Client && env.r2BucketName) {
     const res = await r2Client.send(
       new GetObjectCommand({

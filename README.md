@@ -53,16 +53,28 @@ Official MERN Pay-Per-View OTT platform for **Rinkulraj Films**, built with Mong
 
 ---
 
-## Stage 2: Add Custom Domain, Live Payments & Full Movie
+## Stage 2: Store Full Movie in Cloudflare R2 (10 GB Free Tier) & Enable Live Razorpay Payments
 
-1. **Encode & Upload the Full 2h 12m Movie to Private Cloudflare R2:**
+1. **Encode Your Full Movie (AES-128 Encrypted 360p + 720p HLS, ~2–3 GB total):**
    ```powershell
-   node server/scripts/encodeHlsSample.js "D:\path\to\mission-shakti-ra-maa.mp4"
+   npm run encode:movie -- "D:\path\to\mission-shakti-ra-maa.mp4"
    ```
-   Upload `server/storage/private/mission-shakti-ra-maa/` (`master.m3u8`, `enc.key`, `360p/`, `720p/`) to a **private** Cloudflare R2 bucket under `movies/mission-shakti-ra-maa/`.
-2. **Add Custom Domain in Vercel:**
-   - Vercel Project → **Settings → Domains** → add `yourdomain.com` and follow the DNS records shown (or route via Cloudflare `SSL/TLS: Full (Strict)`).
-3. **Switch to Live Mode in Vercel Environment Variables:**
+   This writes `master.m3u8`, `enc.key`, `360p/`, and `720p/` into `server/storage/private/mission-shakti-ra-maa/`.
+2. **Create a Free Private Bucket in Cloudflare R2 (10 GB Free Storage / Zero Egress Fees):**
+   - Cloudflare Dashboard → **R2 Object Storage → Create Bucket** (keep Public Access **disabled** / private).
+   - **Manage R2 API Tokens → Create API Token** with **Object Read & Write** on that bucket.
+   - Add `CLOUDFLARE_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET_NAME` to `.env`, then run:
+     ```powershell
+     npm run upload:r2
+     ```
+     This automatically applies the R2 CORS policy (`GET`/`HEAD`) and uploads all encoded files under `movies/mission-shakti-ra-maa/`.
+3. **Configure Live Razorpay Payments & Webhook:**
+   - In Razorpay Dashboard (**Test Mode** first, then **Live Mode** after KYC): **Account & Settings → API Keys → Generate Key** (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`).
+   - Go to **Account & Settings → Webhooks → Add New Webhook**:
+     - URL: `https://<your-vercel-or-custom-domain>/api/webhooks/razorpay`
+     - Secret: strong random secret matching `RAZORPAY_WEBHOOK_SECRET`
+     - Active Events: **`order.paid`** and **`payment.captured`**.
+4. **Update Vercel Environment Variables & Redeploy:**
    ```env
    DEMO_PREVIEW_MODE=false
    PUBLIC_BASE_URL=https://yourdomain.com
@@ -87,6 +99,6 @@ Official MERN Pay-Per-View OTT platform for **Rinkulraj Films**, built with Mong
 
    ADMIN_PASSCODE=<new_strong_private_passcode>
    ```
-   - Point Razorpay Dashboard Webhook URL to `https://yourdomain.com/api/webhooks/razorpay` (`order.paid` & `payment.captured`), then **Redeploy** on Vercel.
-4. **Google Search Indexing:**
-   - Verify `yourdomain.com` in Google Search Console and submit `https://yourdomain.com/sitemap.xml`.
+   - Click **Redeploy** on Vercel and verify `/api/health` returns `paymentMode: "razorpay"`, `streamProvider: "cloudflare_r2"`, `r2Configured: true`.
+5. **Custom Domain & Google Search Indexing:**
+   - Vercel Project → **Settings → Domains** → add `yourdomain.com`, then submit `https://yourdomain.com/sitemap.xml` in Google Search Console.

@@ -27,20 +27,28 @@ export function getServerPricePaise(orderType) {
 
 export async function createGatewayOrder({ amountPaise, receipt, notes }) {
   if (razorpayClient) {
-    const order = await razorpayClient.orders.create({
-      amount: amountPaise,
-      currency: 'INR',
-      receipt,
-      payment_capture: 1,
-      notes,
-    });
-    return {
-      providerMode: 'razorpay',
-      razorpayOrderId: order.id,
-      amountPaise: order.amount,
-      currency: order.currency,
-      keyId: env.razorpayKeyId,
-    };
+    try {
+      const order = await razorpayClient.orders.create({
+        amount: amountPaise,
+        currency: 'INR',
+        receipt,
+        payment_capture: 1,
+        notes,
+      });
+      return {
+        providerMode: 'razorpay',
+        razorpayOrderId: order.id,
+        amountPaise: order.amount,
+        currency: order.currency,
+        keyId: env.razorpayKeyId,
+      };
+    } catch (err) {
+      const gatewayError = new Error(
+        err?.error?.description || err?.message || 'Unable to create Razorpay order'
+      );
+      gatewayError.statusCode = err?.statusCode && err.statusCode >= 400 && err.statusCode < 500 ? err.statusCode : 502;
+      throw gatewayError;
+    }
   }
 
   if (env.isProd && !env.demoPreviewMode) {

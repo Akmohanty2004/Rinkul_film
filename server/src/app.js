@@ -46,14 +46,21 @@ export function createApp() {
         ? {
             directives: {
               defaultSrc: ["'self'"],
-              scriptSrc: ["'self'", "'unsafe-inline'", 'https://checkout.razorpay.com'],
+              scriptSrc: [
+                "'self'",
+                "'unsafe-inline'",
+                'https://checkout.razorpay.com',
+                'https://*.razorpay.com',
+              ],
               frameSrc: [
                 "'self'",
                 'https://www.youtube.com',
                 'https://www.youtube-nocookie.com',
                 'https://api.razorpay.com',
                 'https://checkout.razorpay.com',
+                'https://*.razorpay.com',
               ],
+              formAction: ["'self'", 'https://api.razorpay.com', 'https://*.razorpay.com'],
               imgSrc: ["'self'", 'data:', 'https://i.ytimg.com', 'https://*.razorpay.com'],
               styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
               fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
@@ -63,6 +70,7 @@ export function createApp() {
                 'https://api.razorpay.com',
                 'https://checkout.razorpay.com',
                 'https://lumberjack.razorpay.com',
+                'https://*.razorpay.com',
                 'https://*.r2.cloudflarestorage.com',
               ],
               workerSrc: ["'self'", 'blob:'],
@@ -96,6 +104,11 @@ export function createApp() {
       dbConnected: mongoose.connection.readyState === 1,
       demoPreviewMode: env.demoPreviewMode,
       streamProvider: env.streamProvider,
+      paymentMode: env.hasRealRazorpay ? 'razorpay' : 'simulator',
+      r2Configured: Boolean(
+        env.cloudflareAccountId && env.r2AccessKeyId && env.r2SecretAccessKey && env.r2BucketName
+      ),
+      emailProvider: env.emailProvider,
     });
   });
 

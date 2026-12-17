@@ -34,13 +34,20 @@ export function CheckoutModal({
   onClose,
 }) {
   const navigate = useNavigate();
-  const { user, refreshSession, refreshMovieStats } = useAuth();
+  const { user, movie, refreshSession, refreshMovieStats } = useAuth();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(false);
   const [processingPay, setProcessingPay] = useState(false);
   const [selectedUpi, setSelectedUpi] = useState('upi');
+  const [dismissedNotice, setDismissedNotice] = useState(false);
   const [error, setError] = useState('');
   const [retryTick, setRetryTick] = useState(0);
+
+  const displayPriceInr =
+    order?.amountInr ||
+    (orderType === 'SHG_GROUP_PASS'
+      ? movie?.shgGroupPriceInr || 100
+      : movie?.individualPriceInr || 10);
 
   useEffect(() => {
     if (!open) {
@@ -48,6 +55,7 @@ export function CheckoutModal({
       setError('');
       setLoading(false);
       setProcessingPay(false);
+      setDismissedNotice(false);
       return undefined;
     }
 
@@ -94,6 +102,7 @@ export function CheckoutModal({
   const launchRealRazorpay = async () => {
     if (!order || typeof window === 'undefined') return;
     setError('');
+    setDismissedNotice(false);
     setProcessingPay(true);
 
     const ready = await loadRazorpayScript();
@@ -104,6 +113,11 @@ export function CheckoutModal({
     }
 
     setProcessingPay(false);
+    const httpsLogoUrl =
+      window.location.protocol === 'https:'
+        ? `${window.location.origin}${BRAND_LOGO_URL}`
+        : undefined;
+
     const rzp = new window.Razorpay({
       key: order.keyId,
       amount: order.amountPaise,
@@ -113,16 +127,19 @@ export function CheckoutModal({
         orderType === 'SHG_GROUP_PASS'
           ? 'Mission Shakti ra Maa — SHG Group Pass'
           : 'Mission Shakti ra Maa — One-Time Watch Pass',
-      image: BRAND_LOGO_URL,
+      ...(httpsLogoUrl ? { image: httpsLogoUrl } : {}),
       order_id: order.razorpayOrderId,
       prefill: {
         email: user?.email || '',
       },
-      method: {
-        upi: true,
-      },
       theme: {
         color: '#d11d27',
+      },
+      modal: {
+        ondismiss: () => {
+          setProcessingPay(false);
+          setDismissedNotice(true);
+        },
       },
       handler: async (response) => {
         setProcessingPay(true);
@@ -214,8 +231,8 @@ export function CheckoutModal({
 
         <h3 style={{ margin: '6px 0', color: 'var(--text-dark)' }}>
           {orderType === 'SHG_GROUP_PASS'
-            ? 'SHG Group Screening Pass — ₹100'
-            : 'Mission Shakti ra Maa — ₹10 Ticket'}
+            ? `SHG Group Screening Pass — ₹${displayPriceInr}`
+            : `Mission Shakti ra Maa — ₹${displayPriceInr} Ticket`}
         </h3>
         <p style={{ margin: '0 0 14px', fontSize: '0.86rem', color: 'var(--text-muted)' }}>
           Account: <strong>{user?.maskedEmail}</strong> • One-Time Stream (No Download)
@@ -277,15 +294,31 @@ export function CheckoutModal({
             </div>
 
             {order.providerMode === 'razorpay' ? (
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={processingPay}
-                onClick={launchRealRazorpay}
-              >
-                <ShieldCheck size={18} />
-                {processingPay ? 'Opening Razorpay...' : `Pay ₹${order.amountInr} via Razorpay UPI`}
-              </button>
+              <div style={{ display: 'grid', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={processingPay}
+                  onClick={launchRealRazorpay}
+                >
+                  <ShieldCheck size={18} />
+                  {processingPay
+                    ? 'Verifying Payment...'
+                    : `Pay ₹${order.amountInr} via Razorpay (UPI / Card / NetBanking)`}
+                </button>
+                {dismissedNotice && (
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => {
+                      onClose();
+                      navigate(`/payment-status/${order.razorpayOrderId}`);
+                    }}
+                  >
+                    Already Paid via UPI? Check Order Status →
+                  </button>
+                )}
+              </div>
             ) : (
               <div
                 style={{
